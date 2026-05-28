@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="uk">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Візуалізатор Машини Тьюрінга</title>
+    <!-- Підключення Tailwind CSS через CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Підключення преміальних шрифтів Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Налаштування кастомних шрифтів в Tailwind -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="bg-[#f8fafc] min-h-screen text-slate-800 flex flex-col font-sans antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- Декоративні розмиті плями на фоні для глибини -->
+    <div class="absolute top-[-10%] left-[-10%] w-[500px] h-[500px] rounded-full bg-indigo-100/30 blur-[120px] pointer-events-none z-[-1]"></div>
+    <div class="absolute bottom-[-10%] right-[-10%] w-[500px] h-[500px] rounded-full bg-violet-100/30 blur-[120px] pointer-events-none z-[-1]"></div>
+
+    <div class="max-w-7xl mx-auto w-full p-6 flex flex-col flex-grow gap-6">
+
+        <!-- Заголовок -->
+        <header class="text-center py-4">
+            <h1 class="text-4xl font-extrabold text-slate-900 tracking-tight">Машина Тьюрінга</h1>
+        </header>
+
+        <!-- Вибір готових алгоритмів (Пресетів) -->
+        <div class="flex items-center gap-4 bg-white/80 backdrop-blur-md border border-slate-200/50 shadow-[0_8px_30px_rgb(0,0,0,0.02)] rounded-2xl p-4 transition-all">
+            <div class="bg-indigo-50 p-2.5 rounded-xl border border-indigo-100/50 flex items-center justify-center shrink-0">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                </svg>
+            </div>
+            <div class="flex-grow">
+                <label for="select-preset" class="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-1">Приклади алгоритмів:</label>
+                <select id="select-preset" class="w-full bg-slate-50/50 border border-slate-200 rounded-xl p-2.5 text-sm font-semibold text-slate-700 focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 cursor-pointer shadow-[inset_0_1px_2px_rgba(0,0,0,0.01)] transition-all">
+                    <option value="" disabled selected>Оберіть приклад алгоритму...</option>
+                    <option value="increment">Двійковий інкремент (Додавання 1)</option>
+                    <option value="palindrome">Перевірка паліндрому</option>
+                    <option value="parentheses">Збалансованість дужок ()</option>
+                    <option value="addition">Двійкове додавання двох чисел (A+B)</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Налаштування початкового стану машини -->
+        <div class="bg-white/80 backdrop-blur-md p-6 rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.02)] border border-slate-200/50 grid grid-cols-1 md:grid-cols-3 gap-5 transition-all">
+            <div>
+                <label for="input-initial-tape" class="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-2">Початкова стрічка</label>
+                <input type="text" id="input-initial-tape" placeholder="Наприклад: 11001"
+                    class="w-full border border-slate-200 bg-slate-50/50 rounded-xl p-3 focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 font-mono text-sm font-medium shadow-[inset_0_1px_2px_rgba(0,0,0,0.01)] transition-all">
+            </div>
+            <div>
+                <label for="input-initial-state" class="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-2">Початковий стан</label>
+                <input type="text" id="input-initial-state" placeholder="q0"
+                    class="w-full border border-slate-200 bg-slate-50/50 rounded-xl p-3 focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 font-mono text-sm font-medium shadow-[inset_0_1px_2px_rgba(0,0,0,0.01)] transition-all">
+            </div>
+            <div>
+                <label for="input-accept-states" class="block text-xs font-bold text-slate-500 uppercase tracking-wide mb-2">Кінцеві стани</label>
+                <input type="text" id="input-accept-states" placeholder="HALT, q_accept"
+                    class="w-full border border-slate-200 bg-slate-50/50 rounded-xl p-3 focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 font-mono text-sm font-medium shadow-[inset_0_1px_2px_rgba(0,0,0,0.01)] transition-all">
+            </div>
+        </div>
+
+        <!-- 1. Центральний блок: Візуалізація стрічки -->
+        <section class="bg-white/80 backdrop-blur-md p-8 rounded-2xl shadow-[0_12px_40px_-10px_rgba(0,0,0,0.03)] border border-slate-200/50 flex flex-col items-center transition-all">
+
+            <!-- Поточний стан (індикатор над стрічкою) -->
+            <div class="mb-6 text-center flex flex-col items-center">
+                <span class="text-[10px] text-slate-400 font-bold uppercase tracking-widest mb-1.5">Активний Стан Машини</span>
+                <div id="display-current-state" class="bg-indigo-50 text-indigo-700 px-4 py-1.5 rounded-full font-mono text-base font-bold border border-indigo-100/50 shadow-[0_2px_8px_rgba(79,70,229,0.05)] transition-all">--</div>
+            </div>
+
+            <!-- Контейнер стрічки -->
+            <div
+                class="relative w-full max-w-4xl h-32 bg-slate-50/50 border border-slate-200/60 rounded-2xl overflow-hidden flex items-center justify-center shadow-[inset_0_2px_8px_rgba(0,0,0,0.02)]">
+                
+                <!-- Каретка (фіксована по центру, анімована) -->
+                <div class="absolute z-20 pointer-events-none w-[74px] h-[74px] border-2 border-indigo-600 rounded-2xl shadow-[0_4px_20px_rgba(79,70,229,0.12)] flex items-center justify-center">
+                    <!-- Стрілочка вказівника -->
+                    <div class="absolute -bottom-1 w-2.5 h-2.5 bg-indigo-600 rotate-45 rounded-sm"></div>
+                    <!-- Підпис HEAD (винесений абсолютно вниз, щоб не зсувати рамку вгору) -->
+                    <div class="absolute -bottom-8 text-[9px] font-extrabold text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-full border border-indigo-100/50 shadow-sm uppercase tracking-widest font-sans whitespace-nowrap">HEAD</div>
+                </div>
+
+                <!-- Довга смуга з комірками (рухатиметься через JS) -->
+                <div id="tape-strip"
+                    class="absolute h-16 flex flex-row transition-transform duration-300 ease-in-out left-1/2 -translate-x-1/2 gap-1.5">
+                    <!-- Комірки генеруються в app.ts -->
+                </div>
+
+                <!-- Градієнтні тіні по боках для ефекту глибини -->
+                <div class="absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-slate-50 to-transparent z-10 pointer-events-none"></div>
+                <div class="absolute inset-y-0 right-0 w-24 bg-gradient-to-l from-slate-50 to-transparent z-10 pointer-events-none"></div>
+            </div>
+
+            <!-- 2. Блок керування (Player) -->
+            <div class="flex flex-wrap items-center justify-center gap-5 mt-8 w-full max-w-2xl">
+                
+                <!-- Кнопка Play (акцентна, градієнтна) -->
+                <button id="btn-play" title="Запустити симуляцію"
+                    class="bg-gradient-to-tr from-indigo-600 to-violet-500 hover:from-indigo-500 hover:to-violet-400 text-white font-semibold p-3.5 rounded-full shadow-[0_4px_15px_rgba(79,70,229,0.25)] hover:shadow-[0_6px_20px_rgba(79,70,229,0.35)] hover:-translate-y-0.5 active:scale-95 active:shadow-[0_2px_8px_rgba(79,70,229,0.15)] transition-all flex items-center justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd" />
+                    </svg>
+                </button>
+                
+                <!-- Кнопка Pause -->
+                <button id="btn-pause" title="Призупинити"
+                    class="bg-white border border-slate-200 text-slate-600 hover:text-slate-800 p-3.5 rounded-full shadow-sm hover:-translate-y-0.5 hover:shadow-md hover:bg-slate-50 active:scale-95 transition-all flex items-center justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM7 8a1 1 0 012 0v4a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v4a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" />
+                    </svg>
+                </button>
+                
+                <!-- Кнопка Step (крок вперед) -->
+                <button id="btn-step" title="Зробити один крок"
+                    class="bg-white border border-slate-200 text-slate-600 hover:text-slate-800 p-3.5 rounded-full shadow-sm hover:-translate-y-0.5 hover:shadow-md hover:bg-slate-50 active:scale-95 transition-all flex items-center justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-8.707l-3-3a1 1 0 00-1.414 1.414L10.586 9H7a1 1 0 100 2h3.586l-1.293 1.293a1 1 0 101.414 1.414l3-3a1 1 0 000-1.414z" clip-rule="evenodd" />
+                    </svg>
+                </button>
+                
+                <!-- Кнопка Stop/Reset -->
+                <button id="btn-stop" title="Скинути/Зупинити"
+                    class="bg-rose-50/80 border border-rose-100 text-rose-600 hover:text-rose-700 hover:bg-rose-100/50 p-3.5 rounded-full shadow-sm hover:-translate-y-0.5 hover:shadow-md active:scale-95 transition-all flex items-center justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8 7a1 1 0 00-1 1v4a1 1 0 001 1h4a1 1 0 001-1V8a1 1 0 00-1-1H8z" clip-rule="evenodd" />
+                    </svg>
+                </button>
+
+                <!-- Регулятор швидкості -->
+                <div class="flex items-center gap-3 bg-slate-50/80 border border-slate-200/50 px-4 py-2.5 rounded-2xl w-56 shadow-sm">
+                    <span class="text-xs font-bold text-slate-500 tracking-wider">ШВИДКІСТЬ</span>
+                    <input type="range" id="input-speed" min="10" max="1000" value="300"
+                        class="w-full cursor-pointer accent-indigo-600 bg-slate-200 h-1 rounded-lg appearance-none">
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Блок правил -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-6 flex-grow">
+            <!-- Зліва: Ввід коду -->
+            <div class="flex flex-col bg-white rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.02)] border border-slate-200/50 overflow-hidden transition-all">
+                <div class="bg-slate-50 border-b border-slate-100 px-5 py-3 flex justify-between items-center">
+                    <div>
+                        <h2 class="font-bold text-slate-800 text-sm">Код правил</h2>
+                        <p class="text-[10px] text-slate-400 font-medium">Редактор команд Тьюрінга</p>
+                    </div>
+                    <span class="text-[10px] bg-slate-200/50 text-slate-500 font-mono px-2 py-0.5 rounded font-bold">Стан Символ -> НовийСтан Символ [L|R|N]</span>
+                </div>
+                <div class="relative flex-grow flex">
+                    <!-- Заглушка для номерів рядків -->
+                    <div class="w-10 bg-slate-50 border-r border-slate-100 py-4 flex flex-col items-center font-mono text-xs text-slate-300 select-none">
+                        <span>1</span>
+                        <span>2</span>
+                        <span>3</span>
+                        <span>4</span>
+                        <span>5</span>
+                        <span>6</span>
+                        <span>7</span>
+                        <span>8</span>
+                        <span>9</span>
+                        <span>10</span>
+                        <span>11</span>
+                        <span>12</span>
+                    </div>
+                    <textarea id="textarea-rules"
+                        class="flex-grow w-full h-80 p-4 font-mono text-sm bg-white text-slate-800 focus:outline-none resize-none leading-relaxed"
+                        spellcheck="false"
+                        placeholder="// Формат написання правил:&#10;q0 1 -> q0 1 R&#10;q0 0 -> q1 1 L&#10;q1 _ -> HALT _ N"></textarea>
+                </div>
+            </div>
+
+            <!-- Справа: Відображення розпарсених правил -->
+            <div class="flex flex-col bg-white rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.02)] border border-slate-200/50 overflow-hidden transition-all">
+                <div class="bg-slate-50 border-b border-slate-100 px-5 py-3 flex justify-between items-center">
+                    <div>
+                        <h2 class="font-bold text-slate-800 text-sm">Таблиця переходів</h2>
+                        <p class="text-[10px] text-slate-400 font-medium">Активна інструкція підсвічується</p>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-[10px] font-bold text-slate-400">Всього:</span>
+                        <span id="rules-count"
+                            class="text-xs font-bold bg-indigo-50 text-indigo-600 px-2.5 py-0.5 rounded-full border border-indigo-100/50">0</span>
+                    </div>
+                </div>
+                <div class="flex-grow h-80 overflow-y-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead class="sticky top-0 bg-slate-50/90 backdrop-blur-sm border-b border-slate-100 z-10">
+                            <tr>
+                                <th class="p-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider pl-5">Поточний Стан</th>
+                                <th class="p-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Символ</th>
+                                <th class="p-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Новий Стан</th>
+                                <th class="p-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Запис</th>
+                                <th class="p-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider text-center pr-5">Напрямок</th>
+                            </tr>
+                        </thead>
+                        <tbody id="parsed-rules-tbody" class="divide-y divide-slate-100 text-sm font-mono text-slate-600">
+                            <tr>
+                                <td colspan="5" class="p-8 text-center text-slate-400 font-sans italic">Заповніть код ліворуч або оберіть готовий пресет, щоб згенерувати правила переходів</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. Панель логів -->
+        <section class="h-40 bg-white rounded-2xl shadow-[0_8px_30px_rgb(0,0,0,0.02)] border border-slate-200/50 overflow-hidden flex flex-col transition-all">
+            <div class="bg-slate-50 border-b border-slate-100 px-5 py-3 flex justify-between items-center">
+                <div>
+                    <h2 class="font-bold text-slate-800 text-sm">Консоль відлагодження</h2>
+                    <p class="text-[10px] text-slate-400 font-medium">Журнал роботи та стан виконання</p>
+                </div>
+                <button id="btn-clear-logs"
+                    class="text-xs font-semibold text-slate-400 hover:text-slate-600 transition-colors border border-slate-200 px-3 py-1 rounded-lg bg-white shadow-sm hover:shadow active:scale-95 transition-all">Очистити</button>
+            </div>
+            <div id="panel-logs" class="flex-grow p-4 font-mono text-xs overflow-y-auto space-y-1.5 bg-slate-50/50">
+                <div class="text-emerald-600 font-medium flex items-center gap-1.5">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span>Система готова до роботи. Оберіть приклад алгоритму або введіть власні правила.</span>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <script type="module" src="/app.ts"></script>
+</body>
+
+</html>
